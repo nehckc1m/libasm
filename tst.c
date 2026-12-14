@@ -4,6 +4,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <limits.h>
+#include <stdint.h>
 
 size_t  ft_strlen(const char *s);
 char    *ft_strcpy(char *dest, const char *src);
@@ -11,6 +13,8 @@ int     ft_strcmp(const char *s1, const char *s2);
 ssize_t ft_write(int fd, const void *buf, size_t count);
 ssize_t ft_read(int fd, void *buf, size_t count);
 char    *ft_strdup(const char *s);
+void    *ft_calloc(size_t count, size_t size);
+
 
 int main(void)
 {
@@ -70,5 +74,27 @@ int main(void)
     printf("vide : [%s]\n", d);
     free(d);
 
+    // cas normal : tout doit être à 0
+    unsigned char *p = ft_calloc(10, 4);
+    int ok = 1;
+    for (int i = 0; i < 40; i++)
+        if (p[i] != 0) ok = 0;
+    printf("calloc 10x4 : %s\n", ok ? "OK, tout à 0" : "KO");
+    free(p);
+
+    // overflow : NULL + ENOMEM, comme le vrai calloc
+    volatile size_t big = SIZE_MAX;
+
+    errno = 0;
+    void *q = ft_calloc(big, 2);
+    printf("overflow : %p errno=%d (%s)\n", q, errno, strerror(errno));
+    errno = 0;
+    q = calloc(big, 2);
+    printf("vrai     : %p errno=%d (%s)\n", q, errno, strerror(errno));
+
+    // taille 0 : pas de crash
+    void *z = ft_calloc(0, 5);
+    printf("calloc 0 : %p\n", z);
+    free(z);
     return 0;
 }
