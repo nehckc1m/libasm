@@ -24,7 +24,8 @@ $(NAME): $(OBJS)
 	$(NASM) $(NFLAGS) $< -o $@
 
 test: $(NAME)
-	$(CC) $(CFLAGS) tst.c -L. -lasm -o test
+	$(CC) $(CFLAGS) tst.c -L. -lasm -o test 
+	rm -f $(OBJS)
 	./test
 
 clean:

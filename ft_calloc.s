@@ -4,19 +4,19 @@ extern malloc
 extern __errno_location
 
 ft_calloc:
-    mov rax, rsi
-    mul rdi ; multiply operand and it's always with rax
-    jc .int_overflow ; jc is jump if carry
+    mov rax, rsi ; size to rax
+    mul rdi ; multiply rdi with rax, rax = size * nmemb
+    jc .int_overflow ; jc is jump if carry, which means if over 64 bits it will flag to 1
     push rax
     mov rdi, rax
     call malloc
     pop rcx
     test rax, rax
     jz .err
-    mov rdx, rax
-    mov rdi, rax
-    mov al, 0
-    rep stosb
+    mov rdx, rax ; keep the start address for return
+    mov rdi, rax 
+    mov al, 0 
+    rep stosb ;  writes al in [rdi], rcx times
     mov rax, rdx
     ret
 
@@ -27,9 +27,9 @@ ft_calloc:
     ret
 
 .int_overflow:
-    sub rsp, 8
+    sub rsp, 8 ; align stack for libc call
     call __errno_location
     add rsp, 8
-    mov dword [rax], 12
-    mov rax, 0
+    mov dword [rax], 12 ; errno = ENOMEM
+    mov rax, 0 ; return NULL
     ret

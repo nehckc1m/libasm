@@ -2,19 +2,20 @@ section .text
 global  ft_strcmp
 
 ft_strcmp:
+    mov rax, 0
 
 .loop:
-    mov bl, byte[rsi]
-    mov cl, byte[rdi]
-    cmp cl, bl
+    mov dl, byte[rsi + rax]
+    mov cl, byte[rdi + rax]
+    cmp cl, dl
     jne .end
     cmp cl, 0
     je .end
-    inc rsi
-    inc rdi
+    inc rax
     jmp .loop
 
 .end:
-    sub cl, bl
-    movsx rax, cl
+    movzx rax, cl
+    movzx rdx, dl
+    sub rax, rdx
     ret

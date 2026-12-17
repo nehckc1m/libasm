@@ -5,19 +5,19 @@ extern ft_strlen
 extern ft_strcpy
 
 ft_strdup:
-    push rdi
-    call ft_strlen
-    inc rax
-    mov rdi, rax
-    call malloc
+    push rdi ; pushing source adresse to stack
+    call ft_strlen ; lenght of source into rax
+    inc rax ; +1 for '\0' 
+    mov rdi, rax ; lenght to rdi
+    call malloc 
     test rax, rax ; testing malloc
-    jz .err ; malloc failed
-    pop rsi
+    jz .err ; if malloc fail 
+    pop rsi ; source adresse to rsi
     mov rdi, rax ; contains dest adress
-    call ft_strcpy
+    call ft_strcpy ; copies rsi to rdi (source to dest), return dest in rax
     ret
 
 
 .err:
-    pop rdi
+    pop rdi; rebalance for stack alignment
     ret

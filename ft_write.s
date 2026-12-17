@@ -7,15 +7,16 @@ ft_write:
     mov rax ,1
     syscall
     test rax, rax
-    jns .ok
+    js .err ; jump if signed
+    ret
+
+.err:
     neg rax
     push rax
-    call __errno_location
+    call __errno_location ; rax point errno adress
     pop rcx
-    mov [rax], ecx
+    mov [rax], ecx ; it's like *rax = ecx and using ecx cuz it's a int 
     mov rax, -1
-
-.ok:
     ret
 
     
